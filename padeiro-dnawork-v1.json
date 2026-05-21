@@ -1,0 +1,251 @@
+{
+  "name": "Padeiro DNA Work — 5 Regiões v1",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "padeiro-sul", "options": { "allowedOrigins": "*" } },
+      "id": "wh-padeiro-sul", "name": "Webhook Sul",
+      "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [-4176, 368], "webhookId": "padeiro-sul-0001"
+    },
+    {
+      "parameters": { "jsCode": "const body=$json.body;const digits=(body.whatsapp||'').replace(/\\D/g,'');const c=digits.startsWith('55')?digits:'55'+digits;return[{json:{timestamp:body.timestamp,nome:body.nome,localizacao:body.localizacao,whatsapp:body.whatsapp,experiencia:body.experiencia,fermentacao:body.fermentacao,vitrine:body.vitrine,disponibilidade:body.disponibilidade,regiao:body.regiao||'sul',ref:body.ref||'',utm_vaga:body.utm_vaga||'padeiro',phone_chatwoot:'+'+c,phone_meta:c}}];" },
+      "id": "pd-padeiro-sul", "name": "Preparar Dados Sul",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3936, 368]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "1WBRJfs5d6K41rKaAT-QqA3gNoOvVG53Z2WMdGgbXtt0", "mode": "id" },
+        "sheetName": { "__rl": true, "value": 0, "mode": "id" },
+        "columns": { "mappingMode": "defineBelow", "value": { "timestamp": "={{ $json.timestamp }}", "nome": "={{ $json.nome }}", "localizacao": "={{ $json.localizacao }}", "whatsapp": "={{ $json.whatsapp }}", "experiencia": "={{ $json.experiencia }}", "fermentacao": "={{ $json.fermentacao }}", "vitrine": "={{ $json.vitrine }}", "disponibilidade": "={{ $json.disponibilidade }}", "regiao": "={{ $json.regiao }}", "ref": "={{ $json.ref }}", "utm_vaga": "={{ $json.utm_vaga }}" }, "matchingColumns": [] }, "options": {}
+      },
+      "id": "sheets-padeiro-sul", "name": "Salvar Sheets Sul",
+      "type": "n8n-nodes-base.googleSheets", "typeVersion": 4, "position": [-3696, 368],
+      "credentials": { "googleSheetsOAuth2Api": { "id": "L5G2iwLPBcTgjN44", "name": "Google Sheets account" } }
+    },
+    {
+      "parameters": { "jsCode": "function toJson(r){if(typeof r==='string'){try{return JSON.parse(r);}catch(e){return{};}}if(r&&typeof r==='object'&&'body' in r)return toJson(r.body);return r||{};}function extrairContatos(p){if(Array.isArray(p))return p;if(Array.isArray(p?.contacts))return p.contacts;return[];}\nconst pd=$('Preparar Dados Sul').item.json;const nome=pd.nome;const phone=pd.phone_chatwoot;const label=pd.utm_vaga||'padeiro';\nconst slugMap={ederson:12,isabeli:11,ana:6,larissa:7,alexandre:2,marcelo:4,ricardo:1};\nconst rawId=slugMap[pd.ref]||null;const assignee_id=rawId;\nconst TOKEN='RuVrZ8hUtqWSA3NDFdJZkHQ5';const BASE='https://chatwoot.dnawork.ai/api/v1/accounts/1';\nconst r1=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone},headers:{'api_access_token':TOKEN}});const s1=toJson(r1);const lista1=extrairContatos(s1.payload);const achou=lista1.find(c=>c.phone_number===phone);if(achou?.id)return[{json:{contact_id:parseInt(achou.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\ntry{const r2=await this.helpers.httpRequest({method:'POST',url:`${BASE}/contacts`,headers:{'api_access_token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify({name:nome,phone_number:phone})});const criado=toJson(r2);if(criado?.id)return[{json:{contact_id:parseInt(criado.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];}catch(e){}\nconst r3=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone.replace('+55','')},headers:{'api_access_token':TOKEN}});const s3=toJson(r3);const lista3=extrairContatos(s3.payload);if(lista3[0]?.id)return[{json:{contact_id:parseInt(lista3[0].id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\nthrow new Error('Contato nao encontrado: '+phone);" },
+      "id": "bc-padeiro-sul", "name": "Buscar Contato Sul",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3456, 368]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify(Object.assign({inbox_id:1,contact_id:$json.contact_id},$json.assignee_id?{assignee_id:$json.assignee_id}:{})) }}", "options": {} },
+      "id": "conv-padeiro-sul", "name": "Abrir Conversa Sul",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-3216, 368]
+    },
+    {
+      "parameters": { "method": "POST", "url": "=https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations/{{ $json.id }}/labels", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify({ labels: [$('Buscar Contato Sul').item.json.label] }) }}", "options": {} },
+      "id": "label-padeiro-sul", "name": "Aplicar Label Sul",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2976, 368]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://graph.facebook.com/v19.0/760076257179202/messages", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer EAAVBZBLFgWZAkBRVTRMPlpYpO7tZAgYoYkQerUbnytGMiudSWCGL7QkZCrMmPiimeg9cDakWDszuqkK8iA6Pk08NwHCW4So98wmfhZCvklVB70zZAqZC58mZAIK8AJSf8heb71vbaYabWZCixEEvCyxiVbSsQKbPvF5OHGZAAjcNm8CEsgyvOGzPWHmvvzUQt2P7AEKwZDZD" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Buscar Contato Sul').item.json.phone_meta }}\",\n  \"type\": \"template\",\n  \"template\": { \"name\": \"padeiro_candidatura\", \"language\": { \"code\": \"pt_BR\" }, \"components\": [{ \"type\": \"body\", \"parameters\": [{ \"type\": \"text\", \"text\": \"{{ $('Buscar Contato Sul').item.json.nome }}\" }] }] }\n}", "options": {} },
+      "id": "wa-padeiro-sul", "name": "WhatsApp Sul",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2736, 368]
+    },
+
+    {
+      "parameters": { "httpMethod": "POST", "path": "padeiro-norte", "options": { "allowedOrigins": "*" } },
+      "id": "wh-padeiro-norte", "name": "Webhook Norte",
+      "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [-4176, 784], "webhookId": "padeiro-norte-0001"
+    },
+    {
+      "parameters": { "jsCode": "const body=$json.body;const digits=(body.whatsapp||'').replace(/\\D/g,'');const c=digits.startsWith('55')?digits:'55'+digits;return[{json:{timestamp:body.timestamp,nome:body.nome,localizacao:body.localizacao,whatsapp:body.whatsapp,experiencia:body.experiencia,fermentacao:body.fermentacao,vitrine:body.vitrine,disponibilidade:body.disponibilidade,regiao:body.regiao||'norte',ref:body.ref||'',utm_vaga:body.utm_vaga||'padeiro',phone_chatwoot:'+'+c,phone_meta:c}}];" },
+      "id": "pd-padeiro-norte", "name": "Preparar Dados Norte",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3936, 784]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "1WBRJfs5d6K41rKaAT-QqA3gNoOvVG53Z2WMdGgbXtt0", "mode": "id" },
+        "sheetName": { "__rl": true, "value": 596411491, "mode": "id" },
+        "columns": { "mappingMode": "defineBelow", "value": { "timestamp": "={{ $json.timestamp }}", "nome": "={{ $json.nome }}", "localizacao": "={{ $json.localizacao }}", "whatsapp": "={{ $json.whatsapp }}", "experiencia": "={{ $json.experiencia }}", "fermentacao": "={{ $json.fermentacao }}", "vitrine": "={{ $json.vitrine }}", "disponibilidade": "={{ $json.disponibilidade }}", "regiao": "={{ $json.regiao }}", "ref": "={{ $json.ref }}", "utm_vaga": "={{ $json.utm_vaga }}" }, "matchingColumns": [] }, "options": {}
+      },
+      "id": "sheets-padeiro-norte", "name": "Salvar Sheets Norte",
+      "type": "n8n-nodes-base.googleSheets", "typeVersion": 4, "position": [-3696, 784],
+      "credentials": { "googleSheetsOAuth2Api": { "id": "L5G2iwLPBcTgjN44", "name": "Google Sheets account" } }
+    },
+    {
+      "parameters": { "jsCode": "function toJson(r){if(typeof r==='string'){try{return JSON.parse(r);}catch(e){return{};}}if(r&&typeof r==='object'&&'body' in r)return toJson(r.body);return r||{};}function extrairContatos(p){if(Array.isArray(p))return p;if(Array.isArray(p?.contacts))return p.contacts;return[];}\nconst pd=$('Preparar Dados Norte').item.json;const nome=pd.nome;const phone=pd.phone_chatwoot;const label=pd.utm_vaga||'padeiro';\nconst slugMap={ederson:12,isabeli:11,ana:6,larissa:7,alexandre:2,marcelo:4,ricardo:1};\nconst assignee_id=slugMap[pd.ref]||null;\nconst TOKEN='RuVrZ8hUtqWSA3NDFdJZkHQ5';const BASE='https://chatwoot.dnawork.ai/api/v1/accounts/1';\nconst r1=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone},headers:{'api_access_token':TOKEN}});const s1=toJson(r1);const lista1=extrairContatos(s1.payload);const achou=lista1.find(c=>c.phone_number===phone);if(achou?.id)return[{json:{contact_id:parseInt(achou.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\ntry{const r2=await this.helpers.httpRequest({method:'POST',url:`${BASE}/contacts`,headers:{'api_access_token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify({name:nome,phone_number:phone})});const criado=toJson(r2);if(criado?.id)return[{json:{contact_id:parseInt(criado.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];}catch(e){}\nconst r3=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone.replace('+55','')},headers:{'api_access_token':TOKEN}});const s3=toJson(r3);const lista3=extrairContatos(s3.payload);if(lista3[0]?.id)return[{json:{contact_id:parseInt(lista3[0].id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\nthrow new Error('Contato nao encontrado: '+phone);" },
+      "id": "bc-padeiro-norte", "name": "Buscar Contato Norte",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3456, 784]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify(Object.assign({inbox_id:1,contact_id:$json.contact_id},$json.assignee_id?{assignee_id:$json.assignee_id}:{})) }}", "options": {} },
+      "id": "conv-padeiro-norte", "name": "Abrir Conversa Norte",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-3216, 784]
+    },
+    {
+      "parameters": { "method": "POST", "url": "=https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations/{{ $json.id }}/labels", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify({ labels: [$('Buscar Contato Norte').item.json.label] }) }}", "options": {} },
+      "id": "label-padeiro-norte", "name": "Aplicar Label Norte",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2976, 784]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://graph.facebook.com/v19.0/760076257179202/messages", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer EAAVBZBLFgWZAkBRVTRMPlpYpO7tZAgYoYkQerUbnytGMiudSWCGL7QkZCrMmPiimeg9cDakWDszuqkK8iA6Pk08NwHCW4So98wmfhZCvklVB70zZAqZC58mZAIK8AJSf8heb71vbaYabWZCixEEvCyxiVbSsQKbPvF5OHGZAAjcNm8CEsgyvOGzPWHmvvzUQt2P7AEKwZDZD" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Buscar Contato Norte').item.json.phone_meta }}\",\n  \"type\": \"template\",\n  \"template\": { \"name\": \"padeiro_candidatura\", \"language\": { \"code\": \"pt_BR\" }, \"components\": [{ \"type\": \"body\", \"parameters\": [{ \"type\": \"text\", \"text\": \"{{ $('Buscar Contato Norte').item.json.nome }}\" }] }] }\n}", "options": {} },
+      "id": "wa-padeiro-norte", "name": "WhatsApp Norte",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2736, 784]
+    },
+
+    {
+      "parameters": { "httpMethod": "POST", "path": "padeiro-leste", "options": { "allowedOrigins": "*" } },
+      "id": "wh-padeiro-leste", "name": "Webhook Leste",
+      "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [-4176, 1200], "webhookId": "padeiro-leste-0001"
+    },
+    {
+      "parameters": { "jsCode": "const body=$json.body;const digits=(body.whatsapp||'').replace(/\\D/g,'');const c=digits.startsWith('55')?digits:'55'+digits;return[{json:{timestamp:body.timestamp,nome:body.nome,localizacao:body.localizacao,whatsapp:body.whatsapp,experiencia:body.experiencia,fermentacao:body.fermentacao,vitrine:body.vitrine,disponibilidade:body.disponibilidade,regiao:body.regiao||'leste',ref:body.ref||'',utm_vaga:body.utm_vaga||'padeiro',phone_chatwoot:'+'+c,phone_meta:c}}];" },
+      "id": "pd-padeiro-leste", "name": "Preparar Dados Leste",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3936, 1200]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "1WBRJfs5d6K41rKaAT-QqA3gNoOvVG53Z2WMdGgbXtt0", "mode": "id" },
+        "sheetName": { "__rl": true, "value": 1497787011, "mode": "id" },
+        "columns": { "mappingMode": "defineBelow", "value": { "timestamp": "={{ $json.timestamp }}", "nome": "={{ $json.nome }}", "localizacao": "={{ $json.localizacao }}", "whatsapp": "={{ $json.whatsapp }}", "experiencia": "={{ $json.experiencia }}", "fermentacao": "={{ $json.fermentacao }}", "vitrine": "={{ $json.vitrine }}", "disponibilidade": "={{ $json.disponibilidade }}", "regiao": "={{ $json.regiao }}", "ref": "={{ $json.ref }}", "utm_vaga": "={{ $json.utm_vaga }}" }, "matchingColumns": [] }, "options": {}
+      },
+      "id": "sheets-padeiro-leste", "name": "Salvar Sheets Leste",
+      "type": "n8n-nodes-base.googleSheets", "typeVersion": 4, "position": [-3696, 1200],
+      "credentials": { "googleSheetsOAuth2Api": { "id": "L5G2iwLPBcTgjN44", "name": "Google Sheets account" } }
+    },
+    {
+      "parameters": { "jsCode": "function toJson(r){if(typeof r==='string'){try{return JSON.parse(r);}catch(e){return{};}}if(r&&typeof r==='object'&&'body' in r)return toJson(r.body);return r||{};}function extrairContatos(p){if(Array.isArray(p))return p;if(Array.isArray(p?.contacts))return p.contacts;return[];}\nconst pd=$('Preparar Dados Leste').item.json;const nome=pd.nome;const phone=pd.phone_chatwoot;const label=pd.utm_vaga||'padeiro';\nconst slugMap={ederson:12,isabeli:11,ana:6,larissa:7,alexandre:2,marcelo:4,ricardo:1};\nconst assignee_id=slugMap[pd.ref]||null;\nconst TOKEN='RuVrZ8hUtqWSA3NDFdJZkHQ5';const BASE='https://chatwoot.dnawork.ai/api/v1/accounts/1';\nconst r1=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone},headers:{'api_access_token':TOKEN}});const s1=toJson(r1);const lista1=extrairContatos(s1.payload);const achou=lista1.find(c=>c.phone_number===phone);if(achou?.id)return[{json:{contact_id:parseInt(achou.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\ntry{const r2=await this.helpers.httpRequest({method:'POST',url:`${BASE}/contacts`,headers:{'api_access_token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify({name:nome,phone_number:phone})});const criado=toJson(r2);if(criado?.id)return[{json:{contact_id:parseInt(criado.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];}catch(e){}\nconst r3=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone.replace('+55','')},headers:{'api_access_token':TOKEN}});const s3=toJson(r3);const lista3=extrairContatos(s3.payload);if(lista3[0]?.id)return[{json:{contact_id:parseInt(lista3[0].id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\nthrow new Error('Contato nao encontrado: '+phone);" },
+      "id": "bc-padeiro-leste", "name": "Buscar Contato Leste",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3456, 1200]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify(Object.assign({inbox_id:1,contact_id:$json.contact_id},$json.assignee_id?{assignee_id:$json.assignee_id}:{})) }}", "options": {} },
+      "id": "conv-padeiro-leste", "name": "Abrir Conversa Leste",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-3216, 1200]
+    },
+    {
+      "parameters": { "method": "POST", "url": "=https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations/{{ $json.id }}/labels", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify({ labels: [$('Buscar Contato Leste').item.json.label] }) }}", "options": {} },
+      "id": "label-padeiro-leste", "name": "Aplicar Label Leste",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2976, 1200]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://graph.facebook.com/v19.0/760076257179202/messages", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer EAAVBZBLFgWZAkBRVTRMPlpYpO7tZAgYoYkQerUbnytGMiudSWCGL7QkZCrMmPiimeg9cDakWDszuqkK8iA6Pk08NwHCW4So98wmfhZCvklVB70zZAqZC58mZAIK8AJSf8heb71vbaYabWZCixEEvCyxiVbSsQKbPvF5OHGZAAjcNm8CEsgyvOGzPWHmvvzUQt2P7AEKwZDZD" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Buscar Contato Leste').item.json.phone_meta }}\",\n  \"type\": \"template\",\n  \"template\": { \"name\": \"padeiro_candidatura\", \"language\": { \"code\": \"pt_BR\" }, \"components\": [{ \"type\": \"body\", \"parameters\": [{ \"type\": \"text\", \"text\": \"{{ $('Buscar Contato Leste').item.json.nome }}\" }] }] }\n}", "options": {} },
+      "id": "wa-padeiro-leste", "name": "WhatsApp Leste",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2736, 1200]
+    },
+
+    {
+      "parameters": { "httpMethod": "POST", "path": "padeiro-oeste", "options": { "allowedOrigins": "*" } },
+      "id": "wh-padeiro-oeste", "name": "Webhook Oeste",
+      "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [-4176, 1616], "webhookId": "padeiro-oeste-0001"
+    },
+    {
+      "parameters": { "jsCode": "const body=$json.body;const digits=(body.whatsapp||'').replace(/\\D/g,'');const c=digits.startsWith('55')?digits:'55'+digits;return[{json:{timestamp:body.timestamp,nome:body.nome,localizacao:body.localizacao,whatsapp:body.whatsapp,experiencia:body.experiencia,fermentacao:body.fermentacao,vitrine:body.vitrine,disponibilidade:body.disponibilidade,regiao:body.regiao||'oeste',ref:body.ref||'',utm_vaga:body.utm_vaga||'padeiro',phone_chatwoot:'+'+c,phone_meta:c}}];" },
+      "id": "pd-padeiro-oeste", "name": "Preparar Dados Oeste",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3936, 1616]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "1WBRJfs5d6K41rKaAT-QqA3gNoOvVG53Z2WMdGgbXtt0", "mode": "id" },
+        "sheetName": { "__rl": true, "value": 1310263225, "mode": "id" },
+        "columns": { "mappingMode": "defineBelow", "value": { "timestamp": "={{ $json.timestamp }}", "nome": "={{ $json.nome }}", "localizacao": "={{ $json.localizacao }}", "whatsapp": "={{ $json.whatsapp }}", "experiencia": "={{ $json.experiencia }}", "fermentacao": "={{ $json.fermentacao }}", "vitrine": "={{ $json.vitrine }}", "disponibilidade": "={{ $json.disponibilidade }}", "regiao": "={{ $json.regiao }}", "ref": "={{ $json.ref }}", "utm_vaga": "={{ $json.utm_vaga }}" }, "matchingColumns": [] }, "options": {}
+      },
+      "id": "sheets-padeiro-oeste", "name": "Salvar Sheets Oeste",
+      "type": "n8n-nodes-base.googleSheets", "typeVersion": 4, "position": [-3696, 1616],
+      "credentials": { "googleSheetsOAuth2Api": { "id": "L5G2iwLPBcTgjN44", "name": "Google Sheets account" } }
+    },
+    {
+      "parameters": { "jsCode": "function toJson(r){if(typeof r==='string'){try{return JSON.parse(r);}catch(e){return{};}}if(r&&typeof r==='object'&&'body' in r)return toJson(r.body);return r||{};}function extrairContatos(p){if(Array.isArray(p))return p;if(Array.isArray(p?.contacts))return p.contacts;return[];}\nconst pd=$('Preparar Dados Oeste').item.json;const nome=pd.nome;const phone=pd.phone_chatwoot;const label=pd.utm_vaga||'padeiro';\nconst slugMap={ederson:12,isabeli:11,ana:6,larissa:7,alexandre:2,marcelo:4,ricardo:1};\nconst assignee_id=slugMap[pd.ref]||null;\nconst TOKEN='RuVrZ8hUtqWSA3NDFdJZkHQ5';const BASE='https://chatwoot.dnawork.ai/api/v1/accounts/1';\nconst r1=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone},headers:{'api_access_token':TOKEN}});const s1=toJson(r1);const lista1=extrairContatos(s1.payload);const achou=lista1.find(c=>c.phone_number===phone);if(achou?.id)return[{json:{contact_id:parseInt(achou.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\ntry{const r2=await this.helpers.httpRequest({method:'POST',url:`${BASE}/contacts`,headers:{'api_access_token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify({name:nome,phone_number:phone})});const criado=toJson(r2);if(criado?.id)return[{json:{contact_id:parseInt(criado.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];}catch(e){}\nconst r3=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone.replace('+55','')},headers:{'api_access_token':TOKEN}});const s3=toJson(r3);const lista3=extrairContatos(s3.payload);if(lista3[0]?.id)return[{json:{contact_id:parseInt(lista3[0].id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\nthrow new Error('Contato nao encontrado: '+phone);" },
+      "id": "bc-padeiro-oeste", "name": "Buscar Contato Oeste",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3456, 1616]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify(Object.assign({inbox_id:1,contact_id:$json.contact_id},$json.assignee_id?{assignee_id:$json.assignee_id}:{})) }}", "options": {} },
+      "id": "conv-padeiro-oeste", "name": "Abrir Conversa Oeste",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-3216, 1616]
+    },
+    {
+      "parameters": { "method": "POST", "url": "=https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations/{{ $json.id }}/labels", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify({ labels: [$('Buscar Contato Oeste').item.json.label] }) }}", "options": {} },
+      "id": "label-padeiro-oeste", "name": "Aplicar Label Oeste",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2976, 1616]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://graph.facebook.com/v19.0/760076257179202/messages", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer EAAVBZBLFgWZAkBRVTRMPlpYpO7tZAgYoYkQerUbnytGMiudSWCGL7QkZCrMmPiimeg9cDakWDszuqkK8iA6Pk08NwHCW4So98wmfhZCvklVB70zZAqZC58mZAIK8AJSf8heb71vbaYabWZCixEEvCyxiVbSsQKbPvF5OHGZAAjcNm8CEsgyvOGzPWHmvvzUQt2P7AEKwZDZD" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Buscar Contato Oeste').item.json.phone_meta }}\",\n  \"type\": \"template\",\n  \"template\": { \"name\": \"padeiro_candidatura\", \"language\": { \"code\": \"pt_BR\" }, \"components\": [{ \"type\": \"body\", \"parameters\": [{ \"type\": \"text\", \"text\": \"{{ $('Buscar Contato Oeste').item.json.nome }}\" }] }] }\n}", "options": {} },
+      "id": "wa-padeiro-oeste", "name": "WhatsApp Oeste",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2736, 1616]
+    },
+
+    {
+      "parameters": { "httpMethod": "POST", "path": "padeiro-centro", "options": { "allowedOrigins": "*" } },
+      "id": "wh-padeiro-centro", "name": "Webhook Centro",
+      "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [-4176, 2032], "webhookId": "padeiro-centro-0001"
+    },
+    {
+      "parameters": { "jsCode": "const body=$json.body;const digits=(body.whatsapp||'').replace(/\\D/g,'');const c=digits.startsWith('55')?digits:'55'+digits;return[{json:{timestamp:body.timestamp,nome:body.nome,localizacao:body.localizacao,whatsapp:body.whatsapp,experiencia:body.experiencia,fermentacao:body.fermentacao,vitrine:body.vitrine,disponibilidade:body.disponibilidade,regiao:body.regiao||'centro',ref:body.ref||'',utm_vaga:body.utm_vaga||'padeiro',phone_chatwoot:'+'+c,phone_meta:c}}];" },
+      "id": "pd-padeiro-centro", "name": "Preparar Dados Centro",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3936, 2032]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "1WBRJfs5d6K41rKaAT-QqA3gNoOvVG53Z2WMdGgbXtt0", "mode": "id" },
+        "sheetName": { "__rl": true, "value": 1183164151, "mode": "id" },
+        "columns": { "mappingMode": "defineBelow", "value": { "timestamp": "={{ $json.timestamp }}", "nome": "={{ $json.nome }}", "localizacao": "={{ $json.localizacao }}", "whatsapp": "={{ $json.whatsapp }}", "experiencia": "={{ $json.experiencia }}", "fermentacao": "={{ $json.fermentacao }}", "vitrine": "={{ $json.vitrine }}", "disponibilidade": "={{ $json.disponibilidade }}", "regiao": "={{ $json.regiao }}", "ref": "={{ $json.ref }}", "utm_vaga": "={{ $json.utm_vaga }}" }, "matchingColumns": [] }, "options": {}
+      },
+      "id": "sheets-padeiro-centro", "name": "Salvar Sheets Centro",
+      "type": "n8n-nodes-base.googleSheets", "typeVersion": 4, "position": [-3696, 2032],
+      "credentials": { "googleSheetsOAuth2Api": { "id": "L5G2iwLPBcTgjN44", "name": "Google Sheets account" } }
+    },
+    {
+      "parameters": { "jsCode": "function toJson(r){if(typeof r==='string'){try{return JSON.parse(r);}catch(e){return{};}}if(r&&typeof r==='object'&&'body' in r)return toJson(r.body);return r||{};}function extrairContatos(p){if(Array.isArray(p))return p;if(Array.isArray(p?.contacts))return p.contacts;return[];}\nconst pd=$('Preparar Dados Centro').item.json;const nome=pd.nome;const phone=pd.phone_chatwoot;const label=pd.utm_vaga||'padeiro';\nconst slugMap={ederson:12,isabeli:11,ana:6,larissa:7,alexandre:2,marcelo:4,ricardo:1};\nconst assignee_id=slugMap[pd.ref]||null;\nconst TOKEN='RuVrZ8hUtqWSA3NDFdJZkHQ5';const BASE='https://chatwoot.dnawork.ai/api/v1/accounts/1';\nconst r1=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone},headers:{'api_access_token':TOKEN}});const s1=toJson(r1);const lista1=extrairContatos(s1.payload);const achou=lista1.find(c=>c.phone_number===phone);if(achou?.id)return[{json:{contact_id:parseInt(achou.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\ntry{const r2=await this.helpers.httpRequest({method:'POST',url:`${BASE}/contacts`,headers:{'api_access_token':TOKEN,'Content-Type':'application/json'},body:JSON.stringify({name:nome,phone_number:phone})});const criado=toJson(r2);if(criado?.id)return[{json:{contact_id:parseInt(criado.id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];}catch(e){}\nconst r3=await this.helpers.httpRequest({method:'GET',url:`${BASE}/contacts/search`,qs:{q:phone.replace('+55','')},headers:{'api_access_token':TOKEN}});const s3=toJson(r3);const lista3=extrairContatos(s3.payload);if(lista3[0]?.id)return[{json:{contact_id:parseInt(lista3[0].id,10),nome,assignee_id,label,phone_meta:pd.phone_meta}}];\nthrow new Error('Contato nao encontrado: '+phone);" },
+      "id": "bc-padeiro-centro", "name": "Buscar Contato Centro",
+      "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [-3456, 2032]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify(Object.assign({inbox_id:1,contact_id:$json.contact_id},$json.assignee_id?{assignee_id:$json.assignee_id}:{})) }}", "options": {} },
+      "id": "conv-padeiro-centro", "name": "Abrir Conversa Centro",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-3216, 2032]
+    },
+    {
+      "parameters": { "method": "POST", "url": "=https://chatwoot.dnawork.ai/api/v1/accounts/1/conversations/{{ $json.id }}/labels", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "api_access_token", "value": "RuVrZ8hUtqWSA3NDFdJZkHQ5" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify({ labels: [$('Buscar Contato Centro').item.json.label] }) }}", "options": {} },
+      "id": "label-padeiro-centro", "name": "Aplicar Label Centro",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2976, 2032]
+    },
+    {
+      "parameters": { "method": "POST", "url": "https://graph.facebook.com/v19.0/760076257179202/messages", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer EAAVBZBLFgWZAkBRVTRMPlpYpO7tZAgYoYkQerUbnytGMiudSWCGL7QkZCrMmPiimeg9cDakWDszuqkK8iA6Pk08NwHCW4So98wmfhZCvklVB70zZAqZC58mZAIK8AJSf8heb71vbaYabWZCixEEvCyxiVbSsQKbPvF5OHGZAAjcNm8CEsgyvOGzPWHmvvzUQt2P7AEKwZDZD" }, { "name": "Content-Type", "value": "application/json" }] }, "sendBody": true, "specifyBody": "json", "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $('Buscar Contato Centro').item.json.phone_meta }}\",\n  \"type\": \"template\",\n  \"template\": { \"name\": \"padeiro_candidatura\", \"language\": { \"code\": \"pt_BR\" }, \"components\": [{ \"type\": \"body\", \"parameters\": [{ \"type\": \"text\", \"text\": \"{{ $('Buscar Contato Centro').item.json.nome }}\" }] }] }\n}", "options": {} },
+      "id": "wa-padeiro-centro", "name": "WhatsApp Centro",
+      "type": "n8n-nodes-base.httpRequest", "typeVersion": 4, "position": [-2736, 2032]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Sul":            { "main": [[{ "node": "Preparar Dados Sul",    "type": "main", "index": 0 }]] },
+    "Preparar Dados Sul":     { "main": [[{ "node": "Salvar Sheets Sul",     "type": "main", "index": 0 }]] },
+    "Salvar Sheets Sul":      { "main": [[{ "node": "Buscar Contato Sul",    "type": "main", "index": 0 }]] },
+    "Buscar Contato Sul":     { "main": [[{ "node": "Abrir Conversa Sul",    "type": "main", "index": 0 }]] },
+    "Abrir Conversa Sul":     { "main": [[{ "node": "Aplicar Label Sul",     "type": "main", "index": 0 }]] },
+    "Aplicar Label Sul":      { "main": [[{ "node": "WhatsApp Sul",          "type": "main", "index": 0 }]] },
+    "Webhook Norte":          { "main": [[{ "node": "Preparar Dados Norte",  "type": "main", "index": 0 }]] },
+    "Preparar Dados Norte":   { "main": [[{ "node": "Salvar Sheets Norte",   "type": "main", "index": 0 }]] },
+    "Salvar Sheets Norte":    { "main": [[{ "node": "Buscar Contato Norte",  "type": "main", "index": 0 }]] },
+    "Buscar Contato Norte":   { "main": [[{ "node": "Abrir Conversa Norte",  "type": "main", "index": 0 }]] },
+    "Abrir Conversa Norte":   { "main": [[{ "node": "Aplicar Label Norte",   "type": "main", "index": 0 }]] },
+    "Aplicar Label Norte":    { "main": [[{ "node": "WhatsApp Norte",        "type": "main", "index": 0 }]] },
+    "Webhook Leste":          { "main": [[{ "node": "Preparar Dados Leste",  "type": "main", "index": 0 }]] },
+    "Preparar Dados Leste":   { "main": [[{ "node": "Salvar Sheets Leste",   "type": "main", "index": 0 }]] },
+    "Salvar Sheets Leste":    { "main": [[{ "node": "Buscar Contato Leste",  "type": "main", "index": 0 }]] },
+    "Buscar Contato Leste":   { "main": [[{ "node": "Abrir Conversa Leste",  "type": "main", "index": 0 }]] },
+    "Abrir Conversa Leste":   { "main": [[{ "node": "Aplicar Label Leste",   "type": "main", "index": 0 }]] },
+    "Aplicar Label Leste":    { "main": [[{ "node": "WhatsApp Leste",        "type": "main", "index": 0 }]] },
+    "Webhook Oeste":          { "main": [[{ "node": "Preparar Dados Oeste",  "type": "main", "index": 0 }]] },
+    "Preparar Dados Oeste":   { "main": [[{ "node": "Salvar Sheets Oeste",   "type": "main", "index": 0 }]] },
+    "Salvar Sheets Oeste":    { "main": [[{ "node": "Buscar Contato Oeste",  "type": "main", "index": 0 }]] },
+    "Buscar Contato Oeste":   { "main": [[{ "node": "Abrir Conversa Oeste",  "type": "main", "index": 0 }]] },
+    "Abrir Conversa Oeste":   { "main": [[{ "node": "Aplicar Label Oeste",   "type": "main", "index": 0 }]] },
+    "Aplicar Label Oeste":    { "main": [[{ "node": "WhatsApp Oeste",        "type": "main", "index": 0 }]] },
+    "Webhook Centro":         { "main": [[{ "node": "Preparar Dados Centro", "type": "main", "index": 0 }]] },
+    "Preparar Dados Centro":  { "main": [[{ "node": "Salvar Sheets Centro",  "type": "main", "index": 0 }]] },
+    "Salvar Sheets Centro":   { "main": [[{ "node": "Buscar Contato Centro", "type": "main", "index": 0 }]] },
+    "Buscar Contato Centro":  { "main": [[{ "node": "Abrir Conversa Centro", "type": "main", "index": 0 }]] },
+    "Abrir Conversa Centro":  { "main": [[{ "node": "Aplicar Label Centro",  "type": "main", "index": 0 }]] },
+    "Aplicar Label Centro":   { "main": [[{ "node": "WhatsApp Centro",       "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": true },
+  "tags": []
+}

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaga Padeiro — DNA Work</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #ede9f7; font-family: 'Segoe UI', Roboto, Arial, sans-serif; min-height: 100vh; padding: 0 0 64px; color: #202124; }
+    .banner { width: 100%; background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 60%, #a78bfa 100%); padding: 40px 24px 36px; text-align: center; color: white; }
+    .banner .tag { display: inline-block; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); border-radius: 20px; padding: 4px 14px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+    .banner h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
+    .banner p { font-size: 15px; opacity: 0.85; max-width: 440px; margin: 0 auto; line-height: 1.5; }
+    .container { max-width: 640px; margin: 0 auto; padding: 24px 16px 0; }
+    .card { background: white; border-radius: 10px; padding: 24px 24px 20px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(100,70,180,0.08), 0 2px 8px rgba(0,0,0,0.05); }
+    .card-header { background: white; border-radius: 10px; padding: 22px 24px 18px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(100,70,180,0.08), 0 2px 8px rgba(0,0,0,0.05); border-top: 8px solid #7c3aed; }
+    .card-header h2 { font-size: 20px; font-weight: 500; margin-bottom: 6px; color: #1a1a2e; }
+    .card-header p { font-size: 13.5px; color: #5f6368; line-height: 1.55; }
+    .field-label { font-size: 15px; color: #3c4043; margin-bottom: 14px; display: block; }
+    .required { color: #d93025; margin-left: 2px; }
+    .text-input { width: 100%; border: none; border-bottom: 1.5px solid #dadce0; padding: 8px 2px; font-size: 15px; color: #202124; background: transparent; outline: none; transition: border-color 0.2s; }
+    .text-input:focus { border-bottom: 2px solid #7c3aed; }
+    .text-input::placeholder { color: #bdbdbd; }
+    .radio-group { display: flex; flex-direction: column; gap: 6px; }
+    .radio-option { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: background 0.12s; }
+    .radio-option:hover { background: #f5f0ff; }
+    .radio-option input[type="radio"] { accent-color: #7c3aed; width: 17px; height: 17px; cursor: pointer; flex-shrink: 0; }
+    .radio-option span { font-size: 14.5px; color: #3c4043; }
+    .btn-submit { width: 100%; background: #7c3aed; color: white; border: none; padding: 15px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s; letter-spacing: 0.2px; }
+    .btn-submit:hover { background: #6d28d9; }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { background: #a78bfa; cursor: not-allowed; }
+    #successMsg { display: none; background: white; border-radius: 10px; padding: 48px 24px; text-align: center; box-shadow: 0 1px 4px rgba(100,70,180,0.08); margin-top: 12px; }
+    #successMsg .check { font-size: 56px; margin-bottom: 16px; }
+    #successMsg h2 { font-size: 22px; color: #4c1d95; margin-bottom: 10px; font-weight: 600; }
+    #successMsg p { font-size: 14.5px; color: #5f6368; line-height: 1.6; }
+    #popup { position: fixed; bottom: 24px; left: 20px; background: white; border-radius: 12px; padding: 12px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.14); display: flex; align-items: center; gap: 12px; max-width: 270px; z-index: 999; border-left: 4px solid #7c3aed; opacity: 0; transform: translateX(-110%); transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), opacity 0.3s ease; pointer-events: none; }
+    #popup.show { opacity: 1; transform: translateX(0); }
+    .popup-dot { width: 10px; height: 10px; background: #7c3aed; border-radius: 50%; flex-shrink: 0; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+    .popup-text strong { display: block; font-size: 14px; color: #1a1a2e; margin-bottom: 2px; }
+    .popup-text span { font-size: 12px; color: #78716c; }
+  </style>
+</head>
+<body>
+
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '968978712508765');
+  fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=968978712508765&ev=PageView&noscript=1"/></noscript>
+
+<div class="banner">
+  <div class="tag">Vaga Aberta</div>
+  <h1>Vaga de Padeiro — DNA Work</h1>
+  <p>Preencha o formulário abaixo para participar. Leva menos de 2 minutos.</p>
+</div>
+
+<div class="container">
+
+  <div class="card-header">
+    <h2>Cadastro do Candidato</h2>
+    <p>Preencha seus dados para participar do processo seletivo.</p>
+  </div>
+
+  <form id="mainForm" novalidate>
+
+    <div class="card">
+      <label class="field-label" for="nome">Nome completo <span class="required">*</span></label>
+      <input class="text-input" type="text" id="nome" placeholder="Digite seu nome completo" required>
+    </div>
+
+    <div class="card">
+      <label class="field-label" for="localizacao">Cidade e bairro onde mora <span class="required">*</span></label>
+      <input class="text-input" type="text" id="localizacao" placeholder="Ex: São Paulo — Mooca" required>
+    </div>
+
+    <div class="card">
+      <label class="field-label" for="telefone">Número de WhatsApp <span class="required">*</span></label>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:16px;font-weight:600;color:#1f2937;white-space:nowrap;padding:12px 0">+55</span>
+        <input class="text-input" type="tel" inputmode="numeric" id="telefone" placeholder="11 91234-5678" required style="flex:1">
+      </div>
+      <p style="color:#d93025;font-size:13px;margin-top:10px;font-weight:500;">Vamos entrar em contato por esse número.</p>
+    </div>
+
+    <div class="card">
+      <span class="field-label">Qual é sua experiência como padeiro? <span class="required">*</span></span>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="experiencia" value="menos-6m" required>
+          <span>Menos de 6 meses</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="experiencia" value="6m-1ano">
+          <span>6 meses a 1 ano</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="experiencia" value="mais-1ano">
+          <span>Mais de 1 ano</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="experiencia" value="nunca">
+          <span>Nunca trabalhei como padeiro</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="field-label">Faz fermentação do zero? <span class="required">*</span></span>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="fermentacao" value="sim" required>
+          <span>Sim</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="fermentacao" value="nao">
+          <span>Não</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="field-label">Sabe montar vitrine? <span class="required">*</span></span>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="vitrine" value="sim" required>
+          <span>Sim</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="vitrine" value="nao">
+          <span>Não</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="field-label">Consegue iniciar em menos de 1 semana? <span class="required">*</span></span>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="disponibilidade" value="sim" required>
+          <span>Sim, consigo iniciar em menos de 1 semana</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="disponibilidade" value="nao">
+          <span>Não, preciso de mais de 1 semana</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card" style="background:transparent;box-shadow:none;padding:4px 0;">
+      <button type="submit" class="btn-submit" id="btnSubmit">Enviar candidatura →</button>
+    </div>
+
+  </form>
+
+  <div id="successMsg">
+    <div class="check">✅</div>
+    <h2>Cadastro recebido!</h2>
+    <p>Recebemos suas informações. Em breve entraremos em contato pelo WhatsApp.</p>
+  </div>
+
+</div>
+
+<div id="popup">
+  <div class="popup-dot"></div>
+  <div class="popup-text">
+    <strong id="popupNum">18 candidatos</strong>
+    <span>preenchendo agora</span>
+  </div>
+</div>
+
+<script>
+  const WEBHOOK_URL = 'https://dnaworkia-n8n.vkfaze.easypanel.host/webhook/padeiro-leste';
+  const REGIAO = 'leste';
+  const ref = new URLSearchParams(window.location.search).get('ref') || '';
+  const utm_vaga = new URLSearchParams(window.location.search).get('utm_vaga') || 'padeiro';
+  const LEAD_EXPERIENCIAS = ['6m-1ano', 'mais-1ano'];
+
+  document.getElementById('mainForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const nome         = document.getElementById('nome').value.trim();
+    const localizacao  = document.getElementById('localizacao').value.trim();
+    const whatsapp     = document.getElementById('telefone').value.replace(/\D/g,'');
+    const experiencia  = document.querySelector('input[name="experiencia"]:checked');
+    const fermentacao  = document.querySelector('input[name="fermentacao"]:checked');
+    const vitrine      = document.querySelector('input[name="vitrine"]:checked');
+    const disponib     = document.querySelector('input[name="disponibilidade"]:checked');
+
+    if (!nome || !localizacao || !whatsapp) return alert('Preencha todos os campos de texto.');
+    if (!experiencia)  return alert('Selecione sua experiência.');
+    if (!fermentacao)  return alert('Responda sobre fermentação.');
+    if (!vitrine)      return alert('Responda sobre vitrine.');
+    if (!disponib)     return alert('Responda sobre disponibilidade.');
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    if (LEAD_EXPERIENCIAS.includes(experiencia.value) && typeof fbq !== 'undefined') {
+      fbq('track', 'Lead', { content_name: 'Candidato Padeiro DNA Work', content_category: experiencia.value });
+    }
+
+    const payload = {
+      timestamp:       new Date().toLocaleDateString('pt-BR'),
+      nome,
+      localizacao,
+      whatsapp,
+      experiencia:     experiencia.value,
+      fermentacao:     fermentacao.value,
+      vitrine:         vitrine.value,
+      disponibilidade: disponib.value,
+      regiao:          REGIAO,
+      ref,
+      utm_vaga
+    };
+
+    try {
+      await fetch(WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    } catch {}
+
+    document.getElementById('mainForm').style.display   = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const popup = document.getElementById('popup');
+  function exibirPopup() {
+    const n = Math.floor(Math.random() * (25 - 8 + 1)) + 8;
+    document.getElementById('popupNum').textContent = n + ' candidatos';
+    popup.classList.add('show');
+    setTimeout(() => { popup.classList.remove('show'); setTimeout(exibirPopup, Math.random() * 10000 + 12000); }, 4500);
+  }
+  setTimeout(exibirPopup, 4000);
+</script>
+
+</body>
+</html>
